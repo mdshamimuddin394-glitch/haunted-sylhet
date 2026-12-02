@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haunted Sylhet - নতুন গেইম</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+#top{padding:10px;background:#1a0033}
+h1{font-size:22px;color:#ffcc00}
+#info{margin:6px;font-size:16px}
+#game{position:relative;width:100%;height:70vh;background:#001a00;border:3px solid #ffcc00;overflow:hidden}
+#player{position:absolute;width:45px;height:45px;font-size:38px;left:50%;top:80%;transform:translateX(-50%)}
+.item{position:absolute;font-size:30px}
+#btns{margin-top:10px}
+button{padding:14px 20px;margin:5px;font-size:18px;border:none;border-radius:10px;background:#ffcc00;font-weight:bold}
+#over{display:none;position:absolute;top:35%;left:0;right:0;background:rgba(0,0,0,0.85);padding:20px}
+</style>
+</head>
+<body>
+<div id="top">
+<h1>👻 HAUNTED SYLHET - নতুন গেইম</h1>
+<p>চা পাতা কুড়াও, ভূত থেকে বাঁচো!</p>
+<div id="info">🍃 পাতা: <span id="score">0</span> | ❤️ জীবন: <span id="life">3</span> | ⏰ সময়: <span id="time">60</span></div>
+</div>
+<div id="game">
+<div id="player">🧑‍🌾</div>
+<div id="over"><h2 id="overText">গেইম শেষ!</h2><button onclick="location.reload()">আবার খেলো</button></div>
+</div>
+<div id="btns">
+<button onclick="move(-40)">⬅️ বাম</button>
+<button onclick="move(40)">ডান ➡️</button>
+<button onclick="startGame()">▶️ খেলা শুরু</button>
+</div>
+<p style="margin-top:8px;font-size:13px">সিলেটের চা বাগানে রাতে ভূত ঘুরে! 10 টা পাতা কুড়ালেই জিতবা।</p>
+<script>
+let x=window.innerWidth/2, score=0, life=3, time=60, started=false, timer=null;
+let player=document.getElementById('player');
+function move(d){x+=d; if(x<20)x=20; if(x>window.innerWidth-60)x=window.innerWidth-60; player.style.left=x+'px';}
+function startGame(){ if(started) return; started=true; score=0; life=3; time=60; update();
+timer=setInterval(()=>{time--; document.getElementById('time').textContent=time; if(time<=0) endGame(true);},1000);
+setInterval(spawn,900);
+}
+function update(){document.getElementById('score').textContent=score; document.getElementById('life').textContent=life;}
+function spawn(){ if(!started) return;
+let g=document.getElementById('game');
+let e=document.createElement('div'); e.className='item';
+let isGhost=Math.random()<0.45; e.textContent=isGhost?'👻':'🍃';
+e.style.left=Math.random()*(window.innerWidth-50)+'px'; e.style.top='0px'; g.appendChild(e);
+let y=0; let fall=setInterval(()=>{ y+=5; e.style.top=y+'px';
+let pr=player.getBoundingClientRect(), er=e.getBoundingClientRect();
+if(er.bottom>pr.top && er.top<pr.bottom && Math.abs(er.left-pr.left)<40){
+clearInterval(fall); e.remove();
+if(isGhost){life--; update(); if(life<=0) endGame(false);} else {score++; update(); if(score>=10) endGame(true);}
+}
+if(y>window.innerHeight*0.7){clearInterval(fall); e.remove();}
+},30);
+}
+function endGame(win){ started=false; clearInterval(timer);
+document.getElementById('over').style.display='block';
+document.getElementById('overText').textContent=win?'🎉 জিতছো ভাই! 10 টা পাতা পাইছো!':'💀 ভূতে ধরছে! আবার চেষ্টা করো';
+}
+document.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')move(-40); if(e.key=='ArrowRight')move(40);});
+</script>
+</body>
+</html>
