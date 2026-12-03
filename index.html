@@ -32,12 +32,12 @@ let leaves = 0;
 let lives = 3;
 let gameOver = false;
 let gameStarted = false;
-let leafX = 200, leafY = 20;
-let ghostX = 300, ghostY = 20;
+let leafX = 200, leafY = 340;
+let ghostX = 300, ghostY = 340;
 
 function createPlayer() {
   if (player) return;
-  player = { x: 180, y: 340, w: 30, h: 30 };
+  player = { x: 180, y: 340 };
 }
 
 function startGame() {
@@ -47,9 +47,9 @@ function startGame() {
   gameOver = false;
   gameStarted = true;
   leafX = Math.random() * 350;
-  leafY = 20;
+  leafY = 340;
   ghostX = Math.random() * 350;
-  ghostY = 20;
+  ghostY = 340;
   document.getElementById('leaves').innerText = leaves;
   document.getElementById('lives').innerText = lives;
   document.getElementById('message').innerText = "";
@@ -73,18 +73,16 @@ function moveRight() {
 }
 
 function checkCollision() {
-  if (Math.abs(player.x - leafX) < 30 && Math.abs(player.y - leafY) < 40) {
+  if (Math.abs(player.x - leafX) < 30) {
     leaves++;
     document.getElementById('leaves').innerText = leaves;
     leafX = Math.random() * 350;
-    leafY = 20;
     checkGameOver();
   }
-  if (Math.abs(player.x - ghostX) < 30 && Math.abs(player.y - ghostY) < 40) {
+  if (Math.abs(player.x - ghostX) < 30) {
     lives--;
     document.getElementById('lives').innerText = lives;
     ghostX = Math.random() * 350;
-    ghostY = 20;
     checkGameOver();
   }
 }
@@ -115,23 +113,6 @@ function draw() {
     ctx.fillText("🧑‍🌾", player.x, player.y);
   }
 }
-
-// পাতা আর ভূত উপর থেকে নিচে পড়বো
-setInterval(function() {
-  if (!gameStarted || gameOver) return;
-  leafY += 4;
-  if (leafY > 390) {
-    leafY = 20;
-    leafX = Math.random() * 350;
-  }
-  ghostY += 3;
-  if (ghostY > 390) {
-    ghostY = 20;
-    ghostX = Math.random() * 350;
-  }
-  checkCollision();
-  draw();
-}, 80);
 
 draw();
 </script>
