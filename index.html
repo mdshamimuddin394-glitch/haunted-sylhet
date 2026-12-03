@@ -9,7 +9,7 @@
   h1 { color:#ffcc00; margin:10px 0 0; }
   #info { font-size:20px; font-weight:bold; margin:10px; }
   canvas { background:#1a3a1a; border:3px solid #ffcc00; display:block; margin:0 auto; max-width:95%; }
-  button { padding:12px 25px; font-size:18px; margin:8px 5px; background:#ffcc00; border:none; border-radius:8px; font-weight:bold; cursor:pointer; }
+  button { padding:12px 25px; font-size:18px; margin:8px 5px; background:#ffcc00; border:none; border-radius:8px; font-weight:bold; }
   #message { font-size:28px; font-weight:bold; color:#ffcc00; min-height:40px; }
 </style>
 </head>
@@ -17,7 +17,7 @@
 
 <h1>👻 HAUNTED SYLHET 👻</h1>
 <p>পাতা কুড়াও, ভূত থেকে বাঁচো!</p>
-<div id="info">🍃 পাতা: <span id="leaves">0</span> | ❤️ জীবন: <span id="lives">3</span></div>
+<div id="info">🍃 পাতা: <span id="leaves">0</span> | ❤️ জীবন: <span id="lives">3</span> | ⏰ সময়: <span id="time">60</span></div>
 <canvas id="game" width="400" height="400"></canvas>
 <div id="message"></div>
 <button id="startBtn" onclick="startGame()">▶️ খেলা শুরু</button><br>
@@ -27,93 +27,88 @@
 <script>
 let canvas = document.getElementById('game');
 let ctx = canvas.getContext('2d');
-let player = null;
-let leaves = 0;
-let lives = 3;
-let gameOver = false;
-let gameStarted = false;
-let leafX = 200, leafY = 340;
+let playerX = 180;
+let playerY = 340;
+let leafX = 100, leafY = 340;
 let ghostX = 300, ghostY = 340;
-
-function createPlayer() {
-  if (player) return;
-  player = { x: 180, y: 340 };
-}
+let leaves = 0, lives = 3, timeLeft = 60;
+let gameStarted = false, gameOver = false;
+let timer = null;
 
 function startGame() {
-  createPlayer();
-  leaves = 0;
-  lives = 3;
-  gameOver = false;
-  gameStarted = true;
-  leafX = Math.random() * 350;
-  leafY = 340;
-  ghostX = Math.random() * 350;
-  ghostY = 340;
+  playerX = 180;
+  leaves = 0; lives = 3; timeLeft = 60;
+  gameStarted = true; gameOver = false;
+  leafX = 100; ghostX = 300;
   document.getElementById('leaves').innerText = leaves;
   document.getElementById('lives').innerText = lives;
+  document.getElementById('time').innerText = timeLeft;
   document.getElementById('message').innerText = "";
   document.getElementById('startBtn').style.display = 'none';
+  clearInterval(timer);
+  timer = setInterval(function() {
+    if (gameOver) return;
+    timeLeft--;
+    document.getElementById('time').innerText = timeLeft;
+    if (timeLeft <= 0) {
+      gameOver = true;
+      document.getElementById('message').innerText = "সময় শেষ! ⏰";
+      document.getElementById('startBtn').style.display = 'inline-block';
+      clearInterval(timer);
+    }
+  }, 1000);
   draw();
 }
 
 function moveLeft() {
-  if (!gameStarted || gameOver || !player) return;
-  player.x -= 25;
-  if (player.x < 0) player.x = 0;
-  checkCollision();
+  if (!gameStarted || gameOver) return;
+  playerX -= 30;
+  if (playerX < 0) playerX = 0;
+  check();
   draw();
 }
 function moveRight() {
-  if (!gameStarted || gameOver || !player) return;
-  player.x += 25;
-  if (player.x > 370) player.x = 370;
-  checkCollision();
+  if (!gameStarted || gameOver) return;
+  playerX += 30;
+  if (playerX > 360) playerX = 360;
+  check();
   draw();
 }
 
-function checkCollision() {
-  if (Math.abs(player.x - leafX) < 30) {
+function check() {
+  if (Math.abs(playerX - leafX) < 35) {
     leaves++;
     document.getElementById('leaves').innerText = leaves;
-    leafX = Math.random() * 350;
-    checkGameOver();
+    leafX = Math.floor(Math.random() * 340) + 10;
+    if (leaves >= 10) {
+      gameOver = true;
+      document.getElementById('message').innerText = "জিতছো ভাই! 🎉";
+      document.getElementById('startBtn').style.display = 'inline-block';
+      document.getElementById('startBtn').innerText = "🔄 আবার খেলো";
+      clearInterval(timer);
+    }
   }
-  if (Math.abs(player.x - ghostX) < 30) {
+  if (Math.abs(playerX - ghostX) < 35) {
     lives--;
     document.getElementById('lives').innerText = lives;
-    ghostX = Math.random() * 350;
-    checkGameOver();
-  }
-}
-
-function checkGameOver() {
-  if (leaves >= 10) {
-    gameOver = true;
-    document.getElementById('message').innerText = "জিতছো ভাই! 🎉";
-    document.getElementById('startBtn').style.display = 'inline-block';
-    document.getElementById('startBtn').innerText = "🔄 আবার খেলো";
-    return;
-  }
-  if (lives <= 0) {
-    gameOver = true;
-    document.getElementById('message').innerText = "হারছো ভাই! 👻";
-    document.getElementById('startBtn').style.display = 'inline-block';
-    document.getElementById('startBtn').innerText = "🔄 আবার খেলো";
-    return;
+    ghostX = Math.floor(Math.random() * 340) + 10;
+    if (lives <= 0) {
+      gameOver = true;
+      document.getElementById('message').innerText = "হারছো ভাই! 👻";
+      document.getElementById('startBtn').style.display = 'inline-block';
+      document.getElementById('startBtn').innerText = "🔄 আবার খেলো";
+      clearInterval(timer);
+    }
   }
 }
 
 function draw() {
   ctx.clearRect(0,0,400,400);
-  ctx.font = "30px Arial";
+  ctx.font = "40px Arial";
   ctx.fillText("🍃", leafX, leafY);
   ctx.fillText("👻", ghostX, ghostY);
-  if (player) {
-    ctx.fillText("🧑‍🌾", player.x, player.y);
-  }
+  ctx.fillText("🧑‍🌾", playerX, playerY);
 }
-
 draw();
 </script>
 </body>
