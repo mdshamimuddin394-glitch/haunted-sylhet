@@ -3,65 +3,121 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Haunted Sylhet</title>
+<title>HAUNTED SYLHET</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0a0a1a;color:#fff;font-family:Arial;text-align:center}
-#top{padding:8px;background:#1a0033}
-h1{font-size:20px;color:#ffcc00}
-#info{margin:5px;font-size:15px}
-#startBtn{background:#00ff88;font-size:18px;padding:14px 25px;border:none;border-radius:10px;font-weight:bold;margin:6px}
-#game{position:relative;width:100%;height:55vh;background:#001a00;border:3px solid #ffcc00;overflow:hidden}
-#player{position:absolute;width:45px;height:45px;font-size:38px;left:50%;top:80%}
-.item{position:absolute;font-size:30px}
-#over{display:none;position:absolute;top:30%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;z-index:10}
-#bottom{position:fixed;bottom:0;left:0;right:0;background:#1a0033;padding:10px;display:flex;justify-content:center;gap:15px;z-index:20}
-#bottom button{padding:18px 35px;font-size:22px;border:none;border-radius:15px;background:#ffcc00;font-weight:bold}
+  body { margin:0; background:#0a1a0a; color:white; font-family:sans-serif; text-align:center; }
+  h1 { color:#ffcc00; margin:10px 0 0; }
+  #info { font-size:20px; font-weight:bold; margin:10px; }
+  canvas { background:#1a3a1a; border:3px solid #ffcc00; display:block; margin:0 auto; max-width:95%; }
+  button { padding:12px 25px; font-size:18px; margin:8px 5px; background:#ffcc00; border:none; border-radius:8px; font-weight:bold; cursor:pointer; }
+  #message { font-size:28px; font-weight:bold; color:#ffcc00; min-height:40px; }
 </style>
 </head>
 <body>
-<div id="top">
-<h1>👻 HAUNTED SYLHET</h1>
-<p>চা পাতা কুড়াও, ভূত থেকে বাঁচো!</p>
-<div id="info">🍃 পাতা: <span id="score">0</span> | ❤️ জীবন: <span id="life">3</span> | ⏰ সময়: <span id="time">60</span></div>
-<button id="startBtn" onclick="startGame()">▶️ খেলা শুরু - এখানে চাপ দাও</button>
-</div>
-<div id="game">
-<div id="player">🧑‍🌾</div>
-<div id="over"><h2 id="overText">গেইম শেষ!</h2><br><button onclick="location.reload()" style="padding:12px 20px;background:#ffcc00;border:none;border-radius:10px;font-weight:bold">আবার খেলো</button></div>
-</div>
-<p style="margin:6px;font-size:13px">১০ টা পাতা কুড়ালেই জিতবা!</p>
-<div id="bottom">
-<button onclick="move(-50)">⬅️ বাম</button>
-<button onclick="move(50)">ডান ➡️</button>
-</div>
+
+<h1>👻 HAUNTED SYLHET 👻</h1>
+<p>পাতা কুড়াও, ভূত থেকে বাঁচো!</p>
+<div id="info">🍃 পাতা: <span id="leaves">0</span> | ❤️ জীবন: <span id="lives">3</span></div>
+<canvas id="game" width="400" height="400"></canvas>
+<div id="message"></div>
+<button id="startBtn" onclick="startGame()">▶️ খেলা শুরু</button><br>
+<button onclick="moveLeft()">⬅️ বাম</button>
+<button onclick="moveRight()">ডান ➡️</button>
+
 <script>
-let x=window.innerWidth/2, score=0, life=3, time=60, started=false, timer=null;
-let player=document.getElementById('player');
-function move(d){x+=d; if(x<20)x=20; if(x>window.innerWidth-60)x=window.innerWidth-60; player.style.left=x+'px';}
-function startGame(){ if(started) return; started=true; score=0; life=3; time=60; update();
-timer=setInterval(()=>{time--; document.getElementById('time').textContent=time; if(time<=0) endGame(true);},1000);
-setInterval(spawn,900);
+let canvas = document.getElementById('game');
+let ctx = canvas.getContext('2d');
+let player = null;
+let leaves = 0;
+let lives = 3;
+let gameOver = false;
+let gameStarted = false;
+let leafX = 200, leafY = 100;
+let ghostX = 300, ghostY = 200;
+
+function createPlayer() {
+  if (player) return;
+  player = { x: 180, y: 340, w: 30, h: 30 };
 }
-function update(){document.getElementById('score').textContent=score; document.getElementById('life').textContent=life;}
-function spawn(){ if(!started) return;
-let g=document.getElementById('game');
-let e=document.createElement('div'); e.className='item';
-let isGhost=Math.random()<0.45; e.textContent=isGhost?'👻':'🍃';
-e.style.left=Math.random()*(window.innerWidth-50)+'px'; e.style.top='0px'; g.appendChild(e);
-let y=0; let fall=setInterval(()=>{ y+=5; e.style.top=y+'px';
-let pr=player.getBoundingClientRect(), er=e.getBoundingClientRect();
-if(er.bottom>pr.top && er.top<pr.bottom && Math.abs(er.left-pr.left)<40){
-clearInterval(fall); e.remove();
-if(isGhost){life--; update(); if(life<=0) endGame(false);} else {score++; update(); if(score>=10) endGame(true);}
+
+function startGame() {
+  createPlayer();
+  leaves = 0;
+  lives = 3;
+  gameOver = false;
+  gameStarted = true;
+  document.getElementById('leaves').innerText = leaves;
+  document.getElementById('lives').innerText = lives;
+  document.getElementById('message').innerText = "";
+  document.getElementById('startBtn').style.display = 'none';
+  draw();
 }
-if(y>window.innerHeight*0.55){clearInterval(fall); e.remove();}
-},30);
+
+function moveLeft() {
+  if (!gameStarted || gameOver || !player) return;
+  player.x -= 20;
+  if (player.x < 0) player.x = 0;
+  checkCollision();
+  draw();
 }
-function endGame(win){ started=false; clearInterval(timer);
-document.getElementById('over').style.display='block';
-document.getElementById('overText').textContent=win?'🎉 জিতছো ভাই!':'💀 ভূতে ধরছে! আবার চেষ্টা করো';
+function moveRight() {
+  if (!gameStarted || gameOver || !player) return;
+  player.x += 20;
+  if (player.x > 370) player.x = 370;
+  checkCollision();
+  draw();
 }
+
+function checkCollision() {
+  // পাতা পাইছে নি?
+  if (Math.abs(player.x - leafX) < 30 && Math.abs(player.y - leafY) < 30) {
+    leaves++;
+    document.getElementById('leaves').innerText = leaves;
+    leafX = Math.random() * 350;
+    leafY = Math.random() * 200 + 20;
+    checkGameOver();
+  }
+  // ভূত লাগছে নি?
+  if (Math.abs(player.x - ghostX) < 30 && Math.abs(player.y - ghostY) < 30) {
+    lives--;
+    document.getElementById('lives').innerText = lives;
+    ghostX = Math.random() * 350;
+    ghostY = Math.random() * 200 + 20;
+    checkGameOver();
+  }
+}
+
+function checkGameOver() {
+  if (leaves >= 10) {
+    gameOver = true;
+    document.getElementById('message').innerText = "জিতছো ভাই! 🎉";
+    document.getElementById('startBtn').style.display = 'inline-block';
+    document.getElementById('startBtn').innerText = "🔄 আবার খেলো";
+    return;
+  }
+  if (lives <= 0) {
+    gameOver = true;
+    document.getElementById('message').innerText = "হারছো ভাই! 👻";
+    document.getElementById('startBtn').style.display = 'inline-block';
+    document.getElementById('startBtn').innerText = "🔄 আবার খেলো";
+    return;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,400,400);
+  // পাতা
+  ctx.font = "30px Arial";
+  ctx.fillText("🍃", leafX, leafY);
+  // ভূত
+  ctx.fillText("👻", ghostX, ghostY);
+  // প্লেয়ার - একটাই কৃষক
+  if (player) {
+    ctx.fillText("🧑‍🌾", player.x, player.y);
+  }
+}
+// প্রথমে একবার আঁকা
+draw();
 </script>
 </body>
 </html>
