@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
@@ -32,8 +32,8 @@ let leaves = 0;
 let lives = 3;
 let gameOver = false;
 let gameStarted = false;
-let leafX = 200, leafY = 100;
-let ghostX = 300, ghostY = 200;
+let leafX = 200, leafY = 20;
+let ghostX = 300, ghostY = 20;
 
 function createPlayer() {
   if (player) return;
@@ -46,6 +46,10 @@ function startGame() {
   lives = 3;
   gameOver = false;
   gameStarted = true;
+  leafX = Math.random() * 350;
+  leafY = 20;
+  ghostX = Math.random() * 350;
+  ghostY = 20;
   document.getElementById('leaves').innerText = leaves;
   document.getElementById('lives').innerText = lives;
   document.getElementById('message').innerText = "";
@@ -55,34 +59,32 @@ function startGame() {
 
 function moveLeft() {
   if (!gameStarted || gameOver || !player) return;
-  player.x -= 20;
+  player.x -= 25;
   if (player.x < 0) player.x = 0;
   checkCollision();
   draw();
 }
 function moveRight() {
   if (!gameStarted || gameOver || !player) return;
-  player.x += 20;
+  player.x += 25;
   if (player.x > 370) player.x = 370;
   checkCollision();
   draw();
 }
 
 function checkCollision() {
-  // পাতা পাইছে নি?
-  if (Math.abs(player.x - leafX) < 30 && Math.abs(player.y - leafY) < 30) {
+  if (Math.abs(player.x - leafX) < 30 && Math.abs(player.y - leafY) < 40) {
     leaves++;
     document.getElementById('leaves').innerText = leaves;
     leafX = Math.random() * 350;
-    leafY = Math.random() * 200 + 20;
+    leafY = 20;
     checkGameOver();
   }
-  // ভূত লাগছে নি?
-  if (Math.abs(player.x - ghostX) < 30 && Math.abs(player.y - ghostY) < 30) {
+  if (Math.abs(player.x - ghostX) < 30 && Math.abs(player.y - ghostY) < 40) {
     lives--;
     document.getElementById('lives').innerText = lives;
     ghostX = Math.random() * 350;
-    ghostY = Math.random() * 200 + 20;
+    ghostY = 20;
     checkGameOver();
   }
 }
@@ -106,17 +108,31 @@ function checkGameOver() {
 
 function draw() {
   ctx.clearRect(0,0,400,400);
-  // পাতা
   ctx.font = "30px Arial";
   ctx.fillText("🍃", leafX, leafY);
-  // ভূত
   ctx.fillText("👻", ghostX, ghostY);
-  // প্লেয়ার - একটাই কৃষক
   if (player) {
     ctx.fillText("🧑‍🌾", player.x, player.y);
   }
 }
-// প্রথমে একবার আঁকা
+
+// পাতা আর ভূত উপর থেকে নিচে পড়বো
+setInterval(function() {
+  if (!gameStarted || gameOver) return;
+  leafY += 4;
+  if (leafY > 390) {
+    leafY = 20;
+    leafX = Math.random() * 350;
+  }
+  ghostY += 3;
+  if (ghostY > 390) {
+    ghostY = 20;
+    ghostX = Math.random() * 350;
+  }
+  checkCollision();
+  draw();
+}, 80);
+
 draw();
 </script>
 </body>
